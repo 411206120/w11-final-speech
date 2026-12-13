@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出門前三十秒｜期末發表</title>
+<style>
+  :root{
+    --bg:#070c14;
+    --ink:#eef4fb;
+    --muted:#91a4ba;
+    --line:rgba(255,255,255,.12);
+    --mint:#6ee7a8;
+    --sky:#7cc4ff;
+    --amber:#ffcf5c;
+    --danger:#ff7a6e;
+    --panel:rgba(255,255,255,.045);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;}
+  body{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 600px at 78% 6%, rgba(124,196,255,.13), transparent 60%),
+      radial-gradient(800px 600px at 10% 96%, rgba(110,231,168,.10), transparent 60%),
+      repeating-linear-gradient(112deg, rgba(255,255,255,.028) 0 1px, transparent 1px 26px);
+  }
+  #stage{
+    position:absolute;left:50%;top:50%;width:1280px;height:720px;
+    transform:translate(-50%,-50%);transform-origin:center center;
+    z-index:1;
+  }
+  .slide{
+    position:absolute;inset:0;padding:58px 76px 66px;
+    display:none;flex-direction:column;overflow:hidden;
+  }
+  .slide.active{display:flex;}
+
+  .kicker{
+    display:flex;align-items:center;gap:14px;
+    font-size:16px;letter-spacing:.16em;color:var(--muted);margin-bottom:26px;
+  }
+  .kicker::before{content:"";width:34px;height:2px;background:var(--mint);}
+  h2{
+    margin:0 0 30px;font-size:52px;line-height:1.24;font-weight:800;letter-spacing:.01em;
+  }
+  h2 .accent{color:var(--mint);}
+  .lead{font-size:27px;line-height:1.72;color:#d7e3f0;margin:0;}
+  .foot{
+    margin-top:auto;padding-top:20px;border-top:1px solid var(--line);
+    font-size:19px;line-height:1.6;color:var(--muted);
+  }
+  .foot b{color:var(--ink);font-weight:700;}
+
+  /* cover */
+  .cover{grid-template-columns:1.25fr .75fr;align-items:center;gap:20px;}
+  .slide.cover.active{display:grid;}
+  .cover h1{
+    margin:6px 0 24px;font-size:104px;line-height:1.02;font-weight:900;letter-spacing:.02em;
+    background:linear-gradient(100deg,#ffffff 20%,#b9e6ff 60%,var(--mint));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .cover .sub{font-size:25px;line-height:1.72;color:#cfddde;max-width:610px;}
+  .cover .by{margin-top:38px;font-size:20px;color:var(--muted);letter-spacing:.06em;}
+  .ring{
+    width:330px;height:330px;margin:0 auto;border-radius:50%;
+    background:conic-gradient(from -90deg, rgba(110,231,168,.9) 0 12%, rgba(255,255,255,.07) 12% 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;
+    box-shadow:0 0 90px rgba(110,231,168,.18);
+  }
+  .ring::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#0a111c;}
+  .ring .num{position:relative;z-index:1;font-size:86px;font-weight:800;letter-spacing:.01em;}
+  .ring .unit{position:relative;z-index:1;font-size:19px;color:var(--muted);letter-spacing:.3em;margin-top:2px;}
+  .ring .cap{position:absolute;bottom:-42px;left:0;right:0;text-align:center;font-size:17px;color:var(--muted);letter-spacing:.12em;}
+
+  /* why */
+  .why{grid-template-columns:1.28fr .72fr;gap:48px;align-items:start;}
+  .slide.why.active{display:grid;}
+  .why h2{font-size:46px;margin-bottom:26px;}
+  .points{display:flex;flex-direction:column;gap:0;}
+  .point{font-size:22px;line-height:1.65;color:#c9d7e6;padding:17px 0 17px 22px;border-left:2px solid rgba(124,196,255,.4);}
+  .point:nth-child(2){border-left-color:rgba(255,207,92,.55);}
+  .point:nth-child(3){border-left-color:rgba(110,231,168,.6);}
+  .quote{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px 30px;
+    font-size:26px;line-height:1.68;color:#e6eef8;
+  }
+  .quote .small{display:block;margin-top:18px;font-size:17px;color:var(--muted);letter-spacing:.04em;}
+
+  /* who */
+  .who{display:grid;grid-template-columns:.86fr 1.14fr;gap:46px;}
+  .guest{font-size:22px;line-height:1.7;color:#cfdbe8;padding-right:12px;}
+  .guest .big{font-size:30px;font-weight:800;color:#fff;line-height:1.5;margin-bottom:16px;}
+  .guest .stuck{margin-top:22px;padding:18px 20px;border-radius:12px;background:rgba(255,122,110,.09);border:1px solid rgba(255,122,110,.25);color:#ffd9d4;font-size:19px;line-height:1.6;}
+  .std{display:flex;flex-direction:column;gap:13px;}
+  .std-row{
+    display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px;
+  }
+  .std-no{font-size:15px;color:var(--muted);font-weight:700;}
+  .std-t{font-size:19px;line-height:1.45;font-weight:700;}
+  .std-m{font-size:14px;color:var(--muted);margin-top:4px;}
+  .pill{font-size:14px;font-weight:800;border-radius:999px;padding:6px 15px;white-space:nowrap;}
+  .pass{background:rgba(110,231,168,.16);color:var(--mint);border:1px solid rgba(110,231,168,.35);}
+  .na{background:rgba(255,207,92,.12);color:var(--amber);border:1px solid rgba(255,207,92,.3);}
+
+  /* team */
+  .team{display:flex;flex-direction:column;gap:20px;}
+  .band{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px;}
+  .band-label{font-size:14px;letter-spacing:.14em;color:var(--muted);margin-bottom:14px;}
+  .flow{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;}
+  .chip{
+    flex:1;text-align:center;padding:13px 8px;border-radius:10px;font-size:16px;line-height:1.4;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);
+  }
+  .hum .chip{color:#aebdd0;text-decoration:line-through;text-decoration-color:rgba(255,122,110,.7);}
+  .arrow{color:var(--muted);font-size:18px;flex:0 0 auto;}
+  .cross{color:var(--danger);font-weight:800;}
+  .steps .chip{
+    font-size:17px;font-weight:700;color:#eaf4ff;background:rgba(124,196,255,.08);
+    border-color:rgba(124,196,255,.3);padding:16px 10px;
+  }
+  .steps .chip b{display:block;font-size:13px;color:var(--sky);letter-spacing:.1em;margin-bottom:5px;}
+  .steps .arrow{color:var(--mint);font-size:22px;}
+
+  /* demo */
+  .demo{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1;min-height:0;}
+  .shot{display:flex;flex-direction:column;min-height:0;}
+  .shot .frame{
+    position:relative;flex:1;min-height:0;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);background:#0c1420;
+  }
+  .shot img{width:100%;height:100%;object-fit:cover;display:block;}
+  .shot.green img{object-position:center 8%;}
+  .shot.red img{object-position:center 62%;}
+  .shot .tag{
+    position:absolute;left:12px;top:12px;z-index:2;font-size:14px;font-weight:800;
+    padding:6px 12px;border-radius:8px;background:rgba(7,12,20,.82);border:1px solid var(--line);
+  }
+  .shot.green .tag{color:var(--mint);}
+  .shot.red .tag{color:var(--danger);}
+  .shot .cap{margin-top:11px;font-size:16px;color:var(--muted);line-height:1.5;}
+  .shot .cap b{color:var(--ink);}
+  .demo-bar{
+    margin-top:18px;display:flex;align-items:center;gap:20px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;
+  }
+  .demo-bar .url{font-size:19px;color:var(--sky);font-family:ui-monospace,Consolas,monospace;letter-spacing:.01em;}
+  .demo-bar .note{font-size:15px;color:var(--muted);margin-left:auto;}
+  .demo-bar img{width:70px;height:70px;border-radius:6px;background:#fff;padding:4px;}
+
+  /* decisions */
+  .dec{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1;min-height:0;}
+  .dec-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 24px;
+    display:flex;flex-direction:column;
+  }
+  .dec-card h3{margin:0 0 14px;font-size:15px;letter-spacing:.14em;color:var(--muted);font-weight:700;}
+  .dec-card p{margin:0;font-size:23px;line-height:1.6;font-weight:700;}
+  .dec-card small{display:block;margin-top:16px;font-size:16px;line-height:1.6;color:var(--muted);font-weight:400;}
+  .dec-card .eg{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);font-size:15px;line-height:1.55;color:#93a4b8;font-weight:400;}
+  .dec-card .eg b{color:#cfdbe8;font-weight:700;}
+  .dec-card.a{border-top:3px solid var(--mint);}
+  .dec-card.b{border-top:3px solid var(--sky);}
+  .dec-card.c{border-top:3px solid var(--danger);}
+  .iterate{
+    margin-top:18px;display:flex;gap:14px;align-items:center;font-size:17px;color:#c6d5e4;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:15px 20px;flex-wrap:wrap;
+  }
+  .iterate .was{color:var(--muted);text-decoration:line-through;}
+  .iterate .to{color:var(--mint);font-weight:700;}
+
+  /* results */
+  .res{display:flex;flex-direction:column;gap:11px;}
+  .res-row{
+    display:grid;grid-template-columns:44px 1fr 108px;gap:16px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 20px;
+  }
+  .res-no{font-size:15px;color:var(--muted);font-weight:800;}
+  .res-t{font-size:19px;font-weight:700;line-height:1.4;}
+  .res-e{font-size:14px;color:var(--muted);line-height:1.5;margin-top:5px;}
+  .res-s{text-align:right;font-size:16px;font-weight:900;}
+  .res-s.pass{color:var(--mint);}
+  .res-s.na{color:var(--amber);}
+  .res-s small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px;}
+  .res-row .res-s{
+    justify-self:end;min-width:92px;padding:9px 10px;border-radius:10px;
+    text-align:center;font-size:15px;line-height:1.25;
+  }
+  .res-row .res-s.pass{background:rgba(110,231,168,.11);border:1px solid rgba(110,231,168,.3);}
+  .res-row .res-s.na{background:rgba(255,207,92,.1);border:1px solid rgba(255,207,92,.28);}
+  .callout{
+    margin-top:16px;display:flex;align-items:center;gap:16px;
+    padding:14px 20px;border-radius:12px;background:rgba(255,207,92,.07);border:1px solid rgba(255,207,92,.22);
+    font-size:18px;color:#ffe4a8;
+  }
+  .next-q{margin-top:16px;font-size:25px;line-height:1.55;font-weight:800;}
+  .next-q span{color:var(--mint);}
+
+  /* final */
+  .final{justify-content:center;text-align:left;}
+  .final .kicker{margin-bottom:20px;}
+  .final h2{font-size:62px;line-height:1.3;margin-bottom:26px;}
+  .final .sub{font-size:24px;color:#b9c9d9;line-height:1.7;max-width:900px;}
+  .final .end{margin-top:44px;font-size:18px;color:var(--muted);letter-spacing:.08em;}
+
+  /* hud */
+  #counter{
+    position:absolute;right:76px;top:34px;font-size:14px;letter-spacing:.22em;color:rgba(255,255,255,.32);
+  }
+  .dots{
+    position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+    display:flex;gap:9px;z-index:5;
+  }
+  .dots button{
+    width:8px;height:8px;border-radius:50%;border:0;padding:0;cursor:pointer;
+    background:rgba(255,255,255,.2);
+  }
+  .dots button.on{background:var(--mint);transform:scale(1.25);}
+  .hint{
+    position:absolute;right:30px;bottom:18px;font-size:13px;color:rgba(255,255,255,.28);
+    letter-spacing:.06em;
+  }
+
+  @media print{
+    html,body{overflow:visible;background:#070c14;}
+    #stage{position:static;transform:none;width:1280px;height:auto;}
+    .slide{position:relative;display:flex!important;width:1280px;height:720px;page-break-after:always;break-after:page;}
+    .dots,.hint,#counter{display:none;}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="counter">01 / 08</div>
+
+  <!-- 1 -->
+  <section class="slide active cover">
+    <div>
+      <div class="kicker">一人 AI 公司　｜　期末發表</div>
+      <h1>出門前三十秒</h1>
+      <p class="sub">替住在山區、每天騎車上學的學生，在出門前三十秒判斷今天該不該出門。該請假的時候，幫他把話跟學校講好。</p>
+      <div class="by">執行長　李侑澂　·　2026.12.14</div>
+    </div>
+    <div>
+      <div class="ring">
+        <div class="num">00:30</div>
+        <div class="unit">秒</div>
+        <div class="cap">從起床到出門，只有這三十秒</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide why">
+    <div>
+      <div class="kicker">執行長　｜　我為什麼做這件事</div>
+      <h2>我真正想解的，是<br>「猶豫要不要出門<br>的那一瞬間」</h2>
+      <div class="points">
+        <div class="point">同一種天氣，有人照常出門，有人留在家。</div>
+        <div class="point">差別只在他有沒有看一眼窗外、有沒有查到公告。</div>
+        <div class="point">我不是先想到這個題目，是題目每天早上先想到我。</div>
+      </div>
+    </div>
+    <div class="quote">
+      AI 可以把天氣抓得很準，也可以把通報寫得很好。
+      <br><br>但「今天要不要出門」，<span style="white-space:nowrap">不行。</span>
+      <span class="small">11/30 我講過這一句，到現在還是這樣想。</span>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="kicker">產品經理　｜　我替誰、要做到什麼</div>
+    <div class="who">
+      <div class="guest">
+        <div class="big">第一位客人是我自己：<br>住在山區、每天騎車上學的學生</div>
+        像他一樣的人，是住海邊、離島、高原這些天氣變化大的學生。
+        <div class="stuck">他們卡在：出門前不知道今天該不該出門，學校又還沒宣布遠距。</div>
+      </div>
+      <div class="std">
+        <div class="std-row">
+          <div class="std-no">01</div>
+          <div>
+            <div class="std-t">該出發的時候出發，該待在家的時候待在家</div>
+            <div class="std-m">客人試用後檢查　·　沒過：該出門被擋下，或不該出門卻叫出門</div>
+          </div>
+          <div class="pill pass">過</div>
+        </div>
+        <div class="std-row">
+          <div class="std-no">02</div>
+          <div>
+            <div class="std-t">系統回應的速度與準確度</div>
+            <div class="std-m">校方核對出缺勤時檢查　·　沒過：校方發現天氣跟判斷有出入</div>
+          </div>
+          <div class="pill na">驗不到</div>
+        </div>
+        <div class="std-row">
+          <div class="std-no">03</div>
+          <div>
+            <div class="std-t">介面流暢、判斷準、好上手</div>
+            <div class="std-m">開發者不定時檢查　·　沒過：查到 bug</div>
+          </div>
+          <div class="pill pass">過</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">三條都是<b>動手前</b>寫的，不是做完才補。</div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="kicker">技術長　｜　我的 AI 團隊</div>
+    <h2>四個人、三次交接，合成<span class="accent">三步</span></h2>
+    <div class="team">
+      <div class="band hum">
+        <div class="band-label">一般公司</div>
+        <div class="flow">
+          <div class="chip">氣象監控</div><div class="arrow">→</div>
+          <div class="chip">路況確認</div><div class="arrow">→</div>
+          <div class="chip">決策</div><div class="arrow">→</div>
+          <div class="chip">請假文書</div>
+          <div class="arrow cross">✕ 3</div>
+        </div>
+      </div>
+      <div class="band steps">
+        <div class="band-label">我的 AI 團隊（同一位從頭做到尾）</div>
+        <div class="flow">
+          <div class="chip"><b>N1</b>氣象與路況<br>判黃、橘、紅</div>
+          <div class="arrow">→</div>
+          <div class="chip"><b>N2</b>雙重確認<br>遠距／請假／照常</div>
+          <div class="arrow">→</div>
+          <div class="chip"><b>N3</b>通報草稿<br>Email・LINE・複製</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">少 3 次交接。少掉脈絡、時效、個資；<b>沒有少掉責任</b>，最後那一下還是我按。</div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="kicker">產品經理　｜　產品現場</div>
+    <h2>打一個地名，三十秒得到答案</h2>
+    <div class="demo">
+      <div class="shot green">
+        <div class="frame">
+          <div class="tag">綠色 · 正常</div>
+          <img src="images/demo-green.jpeg" alt="綠色風險畫面">
+        </div>
+        <div class="cap"><b>天氣穩定</b>　模式 C，照常出門。</div>
+      </div>
+      <div class="shot red">
+        <div class="frame">
+          <div class="tag">紅色 · 極度危險</div>
+          <img src="images/demo-red.jpeg" alt="紅色風險與通報畫面">
+        </div>
+        <div class="cap"><b>土石流＋路段封閉</b>　學校還沒宣布，系統主動把通報組好。</div>
+      </div>
+    </div>
+    <div class="demo-bar">
+      <div class="url">aceleer7041126-cell.github.io/student-commute-safety/</div>
+      <img src="images/qr.png" alt="產品 QRCode">
+      <div class="note">現場可以開來試</div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="kicker">執行長　｜　我做的決定</div>
+    <h2>哪些照我、哪些聽 AI、哪些<span class="accent">我不做</span></h2>
+    <div class="dec">
+      <div class="dec-card a">
+        <h3>照我的方式</h3>
+        <p>最後要不要出門、要不要跟學校講，我按了才算。</p>
+        <small>這一步不能交給 AI。按下去，名字是我的。</small>
+        <div class="eg">例：<b>橘色、紅色要不要留在家</b>，系統只能建議，最後是我點頭。</div>
+      </div>
+      <div class="dec-card b">
+        <h3>先聽 AI 團隊</h3>
+        <p>天氣怎麼抓、三級門檻怎麼定、通報怎麼寫。</p>
+        <small>它想得比我完整，我先看它打算怎麼做，再決定。</small>
+        <div class="eg">例：<b>五位人才怎麼排</b>，它先提，我再調順序。</div>
+      </div>
+      <div class="dec-card c">
+        <h3>我決定不做</h3>
+        <p>全自動請假。</p>
+        <small>放掉「系統自己幫學生決定請假」。那個決定錯了，代價是人身安全。</small>
+        <div class="eg">例：<b>全自動寄信</b>要接寄信服務的帳號，這次不做。</div>
+      </div>
+    </div>
+    <div class="iterate">
+      <span>第一版　<span class="was">一格一格填氣候</span> <span class="to">→ 打地名自己抓</span></span>
+      <span>｜</span>
+      <span>第二版　<span class="was">學生自己寄請假信</span> <span class="to">→ 系統主動送出</span></span>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="kicker">執行長　｜　結果與下一步</div>
+    <h2>三條標準，照實對</h2>
+    <div class="res">
+      <div class="res-row">
+        <div class="res-no">01</div>
+        <div>
+          <div class="res-t">該出發就出發，該待在家就待在家</div>
+          <div class="res-e">同學用公開網址試用第三版，真的照建議決定那天出不出門，回「全對、很好用」。</div>
+        </div>
+        <div class="res-s pass">過<small>客人試用後</small></div>
+      </div>
+      <div class="res-row">
+        <div class="res-no">02</div>
+        <div>
+          <div class="res-t">系統回應的速度與準確度</div>
+          <div class="res-e">校方說收得到、準、及時，但沒有真的拿當天的天氣跟判斷比對過。</div>
+        </div>
+        <div class="res-s na">驗不到<small>校方核對時</small></div>
+      </div>
+      <div class="res-row">
+        <div class="res-no">03</div>
+        <div>
+          <div class="res-t">介面好上手、判斷準</div>
+          <div class="res-e">我自己抓到第二版 lat／lon 的 bug，資料全抓不到卻顯示「已抓到」；第三版修好，複測正常。</div>
+        </div>
+        <div class="res-s pass">過<small>開發者檢查</small></div>
+      </div>
+    </div>
+    <div class="callout">老實講：一次試用、一天的天氣，還不算站得住。</div>
+    <div class="next-q">下一個要問的：<span>校方願不願意拿一天的天氣，跟系統當時的判斷一起看一次？</span></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide final">
+    <div class="kicker">我還在問的</div>
+    <h2>如果判斷是對的，<br>但學生不敢按送出，<br>這算成功了嗎？</h2>
+    <p class="sub">把準備交給 AI 之後，剩下的是那一秒的判斷，和按下按鈕的責任。</p>
+    <div class="end">出門前三十秒　｜　李侑澂　｜　2026.12.14</div>
+  </section>
+
+  <div class="dots" id="dots"></div>
+  <div class="hint">→ / 空白鍵　下一頁</div>
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsBox = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let i = 0;
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', '第 ' + (k + 1) + ' 頁');
+    b.addEventListener('click', () => show(k));
+    dotsBox.appendChild(b);
+  });
+  const dots = Array.from(dotsBox.children);
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  function fit(){
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  const start = parseInt((location.hash || '#1').slice(1), 10);
+  show(Number.isFinite(start) ? start - 1 : 0);
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+  });
+
+  stage.addEventListener('click', (e) => {
+    if (e.target.closest('a,button')) return;
+    show(i + 1);
+  });
+
+  let px = null, py = null;
+  stage.addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    if (px === null) return;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    px = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? i + 1 : i - 1);
+  });
+</script>
+</body>
+</html>
