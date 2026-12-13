@@ -244,8 +244,9 @@
   @page{size:1280px 720px;margin:0;}
   @media print{
     html,body{overflow:visible;background:#070c14;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-    #stage{position:static;transform:none;width:1280px;height:auto;}
+    #stage{position:static;transform:none!important;width:1280px;height:auto;}
     .slide{position:relative;display:flex!important;width:1280px;height:720px;page-break-after:always;break-after:page;}
+    .slide.cover,.slide.why{display:grid!important;}
     .dots,.hint,#counter{display:none;}
     .video-box video{display:none;}
     .video-box .poster{display:block;width:100%;max-width:980px;border-radius:14px;border:1px solid var(--line);}
