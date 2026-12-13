@@ -155,6 +155,19 @@
   .demo-bar .note{font-size:15px;color:var(--muted);margin-left:auto;}
   .demo-bar img{width:70px;height:70px;border-radius:6px;background:#fff;padding:4px;}
 
+  /* video */
+  .video-layout{flex:1;min-height:0;display:grid;grid-template-columns:1.62fr .9fr;gap:28px;align-items:center;}
+  .video-box{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;}
+  .video-box video{width:100%;max-height:100%;border-radius:14px;border:1px solid var(--line);background:#000;display:block;}
+  .video-box .poster{display:none;}
+  .video-side{display:flex;flex-direction:column;gap:14px;font-size:17px;color:var(--muted);line-height:1.5;}
+  .video-side b{color:var(--ink);font-weight:700;}
+  .video-side .seg{padding-left:14px;border-left:2px solid rgba(124,196,255,.4);}
+  .video-side .seg:nth-child(2){border-left-color:rgba(255,207,92,.5);}
+  .video-side .seg:nth-child(3){border-left-color:rgba(110,231,168,.6);}
+  .video-side .url{margin-top:8px;font-size:15px;color:var(--sky);font-family:ui-monospace,Consolas,monospace;word-break:break-all;}
+  .video-side img{width:92px;height:92px;border-radius:6px;background:#fff;padding:3px;}
+
   /* decisions */
   .dec{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:1;min-height:0;}
   .dec-card{
@@ -234,12 +247,14 @@
     #stage{position:static;transform:none;width:1280px;height:auto;}
     .slide{position:relative;display:flex!important;width:1280px;height:720px;page-break-after:always;break-after:page;}
     .dots,.hint,#counter{display:none;}
+    .video-box video{display:none;}
+    .video-box .poster{display:block;width:100%;max-width:980px;border-radius:14px;border:1px solid var(--line);}
   }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="counter">01 / 08</div>
+  <div id="counter">01 / 07</div>
 
   <!-- 1 -->
   <section class="slide active cover">
@@ -346,28 +361,23 @@
 
   <!-- 5 -->
   <section class="slide">
-    <div class="kicker">產品經理　｜　產品現場</div>
-    <h2>打一個地名，三十秒得到答案</h2>
-    <div class="demo">
-      <div class="shot green">
-        <div class="frame">
-          <div class="tag">綠色 · 正常</div>
-          <img src="images/demo-green.jpeg" alt="綠色風險畫面">
-        </div>
-        <div class="cap"><b>天氣穩定</b>　模式 C，照常出門。</div>
+    <div class="kicker">技術長　｜　公司在運作（60 秒）</div>
+    <h2>下指令、AI 團隊、成品</h2>
+    <div class="video-layout">
+      <div class="video-box">
+        <video id="companyVideo" controls playsinline preload="metadata" poster="images/video-poster.png">
+          <source src="video/company.mp4" type="video/mp4">
+          你的瀏覽器不支援影片，請看下面的預覽圖。
+        </video>
+        <img class="poster" src="images/video-poster.png" alt="公司在運作影片預覽">
       </div>
-      <div class="shot red">
-        <div class="frame">
-          <div class="tag">紅色 · 極度危險</div>
-          <img src="images/demo-red.jpeg" alt="紅色風險與通報畫面">
-        </div>
-        <div class="cap"><b>土石流＋路段封閉</b>　學校還沒宣布，系統主動把通報組好。</div>
+      <div class="video-side">
+        <div class="seg"><b>第一段</b>　我下的指令：只改結果下面那一塊。</div>
+        <div class="seg"><b>第二段</b>　AI 團隊：抓氣象、算三級、排欄位。</div>
+        <div class="seg"><b>第三段</b>　成品：紅色警戒，多一張判斷紀錄。</div>
+        <div class="url">411206120.github.io/w11-final-speech/demo/</div>
+        <img src="images/qr.png" alt="產品 QRCode">
       </div>
-    </div>
-    <div class="demo-bar">
-      <div class="url">aceleer7041126-cell.github.io/student-commute-safety/</div>
-      <img src="images/qr.png" alt="產品 QRCode">
-      <div class="note">現場可以開來試</div>
     </div>
   </section>
 
@@ -399,6 +409,8 @@
       <span>第一版　<span class="was">一格一格填氣候</span> <span class="to">→ 打地名自己抓</span></span>
       <span>｜</span>
       <span>第二版　<span class="was">學生自己寄請假信</span> <span class="to">→ 系統主動送出</span></span>
+      <span>｜</span>
+      <span>第四版　<span class="was">只有一個結論</span> <span class="to">→ 多一張判斷紀錄</span></span>
     </div>
   </section>
 
@@ -432,16 +444,8 @@
         <div class="res-s pass">過<small>開發者檢查</small></div>
       </div>
     </div>
-    <div class="callout">老實講：一次試用、一天的天氣，還不算站得住。</div>
+    <div class="callout">第四版多了一張判斷紀錄，但第 2 條還是驗不到：還沒有人拿一天的天氣對過。</div>
     <div class="next-q">下一個要問的：<span>校方願不願意拿一天的天氣，跟系統當時的判斷一起看一次？</span></div>
-  </section>
-
-  <!-- 8 -->
-  <section class="slide final">
-    <div class="kicker">我還在問的</div>
-    <h2>如果判斷是對的，<br>但學生不敢按送出，<br>這算成功了嗎？</h2>
-    <p class="sub">把準備交給 AI 之後，剩下的是那一秒的判斷，和按下按鈕的責任。</p>
-    <div class="end">出門前三十秒　｜　李侑澂　｜　2026.12.14</div>
   </section>
 
   <div class="dots" id="dots"></div>
