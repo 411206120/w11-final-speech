@@ -168,7 +168,7 @@
       const rain24h = +加總(每時.slice(0, 24)).toFixed(1);
       const windAvg = +(現在.wind_speed_10m || 0).toFixed(1);
       const gustM = +(現在.wind_gusts_10m || 0).toFixed(1);
-      const 天氣 = WMO[現在.weather_code] || '—';
+      const 天氣 = WMO[現在.weather_code] || '未知';
       $('rainHour').value = rainHour; $('rain3h').value = rain3h; $('rain24h').value = rain24h;
       $('windAvg').value = windAvg; $('windGust').value = gustLevel(gustM);
       $('manualBox').open = false;
